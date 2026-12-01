@@ -37,9 +37,12 @@ class StaticGuardTest extends TestCase {
 			array( '\\bcurl_' ),
 			array( 'fsockopen' ),
 			array( 'script_loader_tag' ),
-			// Front-end output (chat window B regression check, 2026-11-30): the plugin prints one script tag and
-			// nothing else. Every style, footnote and analytics hook lives in the hosted widget, so a reinstall or
-			// update can never drop them and no CSS here can fight the widget's own layout.
+			// Output (chat window B regression check, 2026-11-30): the plugin prints one script tag and nothing else,
+			// anywhere, admin screens included, by choice. Every style, footnote and analytics hook lives in the
+			// hosted widget, so a reinstall or update can never drop them and no CSS here can fight the widget's
+			// layout. Admin styling later would mean changing this guard on purpose.
+			array( '[\'"]\\s*<script' ),
+			array( '\\bwp_print_\\w+' ),
 			array( 'wp_add_inline_style' ),
 			array( 'wp_add_inline_script' ),
 			array( 'wp_enqueue_style' ),
@@ -119,6 +122,14 @@ class StaticGuardTest extends TestCase {
 				$this->assertSame( 'FOP_CHAT_BUNDLED_CONFIG', trim( $arg ), "import( $arg ) in $file" );
 			}
 		}
+	}
+
+	public function test_exactly_one_enqueued_script_across_the_plugin() {
+		$n = 0;
+		foreach ( $this->plugin_sources() as $src ) {
+			$n += preg_match_all( '/\\bwp_enqueue_script\\s*\\(/', $src );
+		}
+		$this->assertSame( 1, $n );
 	}
 
 	public function test_exactly_one_remote_get() {

@@ -41,16 +41,6 @@ class EmbedTest extends TestCase {
 		);
 	}
 
-	public function test_enqueueing_twice_still_gives_one_script() {
-		// Chat window B regression check (2026-11-30): a theme or another plugin firing wp_enqueue_scripts again must
-		// never print the widget twice. The handle is fixed, so WordPress keeps one entry (the widget itself also
-		// refuses a second mount).
-		FOP_Test_State::$options[1][ FOP_CHAT_OPTION ] = self::KEY;
-		FOP_Chat_Embed::enqueue();
-		FOP_Chat_Embed::enqueue();
-		$this->assertSame( array( 'fop-chat' ), array_keys( FOP_Test_State::$enqueued ) );
-	}
-
 	public function test_enqueue_makes_no_remote_call() {
 		FOP_Test_State::$options[1][ FOP_CHAT_OPTION ] = self::KEY;
 		FOP_Chat_Embed::enqueue();
