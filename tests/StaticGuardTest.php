@@ -37,6 +37,16 @@ class StaticGuardTest extends TestCase {
 			array( '\\bcurl_' ),
 			array( 'fsockopen' ),
 			array( 'script_loader_tag' ),
+			// Front-end output (chat window B regression check, 2026-11-30): the plugin prints one script tag and
+			// nothing else. Every style, footnote and analytics hook lives in the hosted widget, so a reinstall or
+			// update can never drop them and no CSS here can fight the widget's own layout.
+			array( 'wp_add_inline_style' ),
+			array( 'wp_add_inline_script' ),
+			array( 'wp_enqueue_style' ),
+			array( 'wp_register_style' ),
+			array( '<style' ),
+			array( "\\bwp_(head|footer|body_open)\\b" ),
+			array( 'the_content' ),
 		);
 	}
 
